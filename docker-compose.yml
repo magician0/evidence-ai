@@ -1,0 +1,48 @@
+services:
+  anythingllm:
+    image: mintplexlabs/anythingllm:latest
+    container_name: anythingllm
+    expose:
+      - "3001"
+    environment:
+      - STORAGE_DIR=/app/server/storage
+    volumes:
+      - anythingllm_storage:/app/server/storage
+      - ./agent-skill-evidence-verifier:/app/server/storage/plugins/agent-skills/evidence-verifier:ro
+    restart: unless-stopped
+    networks: [evidence_net]
+
+  sidecar:
+    build: ./sidecar
+    container_name: evidence_sidecar
+    environment:
+      - ANYTHINGLLM_BASE=http://anythingllm:3001
+      - SIDECAR_DB=/data/sidecar.sqlite
+      - STORAGE_MOUNT=/mnt/anythingllm_storage
+    volumes:
+      - ./sidecar/data:/data
+      - anythingllm_storage:/mnt/anythingllm_storage:ro
+    expose:
+      - "8080"
+    restart: unless-stopped
+    networks: [evidence_net]
+
+  nginx:
+    image: nginx:alpine
+    container_name: evidence_gateway
+    ports:
+      - "3001:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - anythingllm
+      - sidecar
+    restart: unless-stopped
+    networks: [evidence_net]
+
+volumes:
+  anythingllm_storage:
+
+networks:
+  evidence_net:
+    driver: bridge

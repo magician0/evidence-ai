@@ -1,0 +1,25 @@
+# Evidence AI Sidecar - Python Dependencies
+# Production dependencies for the FastAPI sidecar service
+
+# Web Framework
+fastapi>=0.109.0,<1.0.0
+uvicorn[standard]>=0.27.0,<1.0.0
+
+# HTTP Client (for proxying to AnythingLLM)
+httpx>=0.26.0,<1.0.0
+
+# Data Validation
+pydantic>=2.5.0,<3.0.0
+
+# File Upload Handling
+python-multipart>=0.0.6,<1.0.0
+
+# Type Hints (backport for older Python versions)
+typing-extensions>=4.9.0,<5.0.0
+
+# Development Dependencies (optional)
+# pytest>=7.4.0
+# pytest-asyncio>=0.23.0
+# black>=24.0.0
+# mypy>=1.8.0
+# ruff>=0.2.0

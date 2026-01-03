@@ -1,0 +1,47 @@
+# Evidence AI - .gitignore
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Database files (contain user data)
+*.db
+*.sqlite
+sidecar/data/
+
+# Backup files
+*.bak
+*.backup
+
+# Storage (mounted volumes, user uploads)
+storage/
+
+# Legacy / unused directories
+evidence-layer/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Node
+node_modules/
+
+# Logs
+*.log
+logs/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Docker volumes (if any get created locally)
+volumes/
+
+# Test files (keep scripts, ignore generated data)
+dummy_positive.txt

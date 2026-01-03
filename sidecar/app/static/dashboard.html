@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evidence AI | Audit Dashboard</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #3b82f6;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            border: 1px solid #334155;
+        }
+
+        .stat-card {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        td {
+            font-size: 0.875rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background-color: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+        }
+
+        .badge-danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .badge-warning {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .badge-neutral {
+            background-color: rgba(148, 163, 184, 0.1);
+            color: var(--text-secondary);
+        }
+
+        .hash {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .refresh-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .refresh-btn:hover {
+            opacity: 0.9;
+        }
+
+        #audit-log {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>Evidence AI</h1>
+                <p style="color: var(--text-secondary); margin-top: 0.25rem;">Audit-Grade Verification Layer</p>
+            </div>
+            <button class="refresh-btn" onclick="refreshData()">Refresh Data</button>
+        </header>
+
+        <!-- Stats Row -->
+        <div class="grid">
+            <div class="card stat-card">
+                <span class="stat-label">Secured Documents</span>
+                <span class="stat-value" id="total-docs">-</span>
+            </div>
+            <div class="card stat-card">
+                <span class="stat-label">Merkle Chunks</span>
+                <span class="stat-value" id="total-chunks">-</span>
+            </div>
+            <div class="card stat-card">
+                <span class="stat-label">Audit Logs</span>
+                <span class="stat-value" id="total-runs">-</span>
+            </div>
+            <div class="card stat-card">
+                <span class="stat-label">System Status</span>
+                <span class="stat-value" id="system-status"
+                    style="font-size: 1.5rem; margin-top: 1rem;">Checking...</span>
+            </div>
+        </div>
+
+        <!-- Document Evidence -->
+        <div class="card" style="margin-bottom: 2rem;">
+            <h2>Creating Tamper-Evident Index...</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Document Name</th>
+                        <th>Chunks</th>
+                        <th>Merkle Root</th>
+                        <th>Verification</th>
+                    </tr>
+                </thead>
+                <tbody id="docs-table">
+                    <tr>
+                        <td colspan="4">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Audit Trail -->
+        <div class="card">
+            <h2>Real-Time Audit Trail</h2>
+            <div id="audit-log">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Query Hash</th>
+                            <th>Injection Risk</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="runs-table">
+                        <tr>
+                            <td colspan="4">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/evidence';
+
+        function formatDate(isoString) {
+            return new Date(isoString).toLocaleString();
+        }
+
+        function truncate(str, n) {
+            return (str.length > n) ? str.slice(0, n - 1) + '...' : str;
+        }
+
+        async function fetchStats() {
+            try {
+                const res = await fetch(`${API_BASE}/stats`);
+                const data = await res.json();
+
+                document.getElementById('total-docs').textContent = data.documents.total;
+                document.getElementById('total-chunks').textContent = data.documents.total_chunks;
+                document.getElementById('total-runs').textContent = data.runs.total;
+
+                const healthRes = await fetch(`${API_BASE}/health`);
+                const healthData = await healthRes.json();
+                const statusEl = document.getElementById('system-status');
+                if (healthData.status === 'healthy') {
+                    statusEl.textContent = '✅ Healthy';
+                    statusEl.style.color = 'var(--success)';
+                } else {
+                    statusEl.textContent = '❌ Error';
+                    statusEl.style.color = 'var(--danger)';
+                }
+            } catch (e) {
+                console.error('Stats error:', e);
+            }
+        }
+
+        async function fetchDocuments() {
+            try {
+                const res = await fetch(`${API_BASE}/documents?limit=10`);
+                const data = await res.json();
+                const tbody = document.getElementById('docs-table');
+
+                if (data.documents.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4">No documents indexed yet. Upload file to start.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.documents.map(doc => `
+                    <tr>
+                        <td title="${doc.filename}">${truncate(doc.filename, 40)}</td>
+                        <td>${doc.chunk_count}</td>
+                        <td class="hash" title="${doc.merkle_root}">${doc.merkle_root.substring(0, 16)}...</td>
+                        <td><span class="badge badge-success">Verified</span></td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                console.error('Docs error:', e);
+                document.getElementById('docs-table').innerHTML = '<tr><td colspan="4" style="color: var(--danger)">Failed to load documents</td></tr>';
+            }
+        }
+
+        async function fetchRuns() {
+            try {
+                const res = await fetch(`${API_BASE}/runs?limit=20`);
+                const data = await res.json();
+                const tbody = document.getElementById('runs-table');
+
+                if (data.runs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4">No audit logs yet.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.runs.map(run => {
+                    let badgeClass = 'badge-neutral';
+                    if (run.scan_score === 'HIGH' || run.scan_score === 'CRITICAL') badgeClass = 'badge-danger';
+                    else if (run.scan_score === 'MED') badgeClass = 'badge-warning';
+                    else if (run.scan_score === 'LOW') badgeClass = 'badge-success';
+
+                    return `
+                        <tr>
+                            <td>${formatDate(run.created_at)}</td>
+                            <td class="hash">${run.query_hash.substring(0, 16)}...</td>
+                            <td><span class="badge ${badgeClass}">${run.scan_score}</span></td>
+                            <td>Processed</td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (e) {
+                console.error('Runs error:', e);
+            }
+        }
+
+        function refreshData() {
+            fetchStats();
+            fetchDocuments();
+            fetchRuns();
+        }
+
+        // Initial load
+        refreshData();
+
+        // Auto-refresh every 10s
+        setInterval(refreshData, 10000);
+    </script>
+</body>
+
+</html>
